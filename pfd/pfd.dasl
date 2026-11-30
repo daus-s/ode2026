@@ -1,0 +1,253 @@
+use math
+use str
+use quickfrac
+
+quickfrac = quickfrac.quickfrac
+
+fn fmt n:
+  if n == 1:
+    return ""
+  if _type(n) != "number":
+    return null
+  s = _str n
+  s = str.replace s, "0", "⁰"
+  s = str.replace s, "1", "¹"
+  s = str.replace s, "2", "²"
+  s = str.replace s, "3", "³"
+  s = str.replace s, "4", "⁴"
+  s = str.replace s, "5", "⁵"
+  s = str.replace s, "6", "⁶"
+  s = str.replace s, "7", "⁷"
+  s = str.replace s, "8", "⁸"
+  s = str.replace s, "9", "⁹"
+  s
+
+fn display_sols fs, n, sols:
+  lhs = display_frac Poly(n), fs
+
+  sols = split_sol fs, sols
+
+  rhs = []
+  for i in range fs.len:
+    rhs = append(rhs, display_frac(sols[i], [fs[i]]))
+
+  eqs = ["   ", " = ", "   "]
+
+  s = ""
+  for i in range 3:
+    s = s + lhs[i] + eqs[i]
+
+    for k in range rhs.len:
+      if k != 0:
+        if i == 1:
+          s = s + " + "
+        else:
+          s = s + "   "
+      s = s + rhs[k][i]
+    s = s + "\n"
+
+  print s
+
+fn split_sol fs, sols:
+  nums = []
+  off = 0
+  for i in range fs.len:
+    cs = []
+    for j in range fs[i].deg():
+      cs = append cs, sols[off + j]
+    off = off + fs[i].deg()
+    nums = append nums, Poly(cs)
+  nums
+
+fn display_frac num, dens:
+  ns = _str num
+  ds = ""
+  for d in dens:
+    ds = ds + "(" + _str(d) + ")"
+  w = math.max ns.len, ds.len
+  ns = str.rep(" ", math.floor((w-ns.len) / 2)) + ns + str.rep(" ", math.ceil((w-ns.len) / 2))
+  ds = str.rep(" ", math.floor((w-ds.len) / 2)) + ds + str.rep(" ", math.ceil((w-ds.len) / 2))
+  bar = str.rep "─", w
+  return [ns, bar, ds]
+
+obj Poly:
+  # Ex: x^2 + 5x + 6
+  # cs: [6, 5, 1]
+  fn _init cs:
+    self.cs = cs
+
+  fn eval x:
+    s = 0
+    for i in range self.cs.len:
+      s = s + self.cs[i] * (x ^ i)
+    s
+
+  fn deg:
+    self.cs.len - 1
+
+  fn single_termed:
+    present = false
+    for i in range self.cs.len:
+      if self.cs[i] != 0:
+        if present:
+          return false
+        present = true
+    return true
+
+
+  fn const:
+    for i in range 1, self.cs.len:
+      if self.cs[i] != 0:
+        return false
+    return true
+
+  fn coeff n:
+    if n > self.cs.len:
+      return null
+    self.cs[n]
+
+  fn _str:
+    s = ""
+    for i in range self.cs.len:
+      r = self.cs.len - 1 - i
+      c = self.cs[r]
+
+      # don't write anything if the coeff is 0
+      if c == 0:
+        continue
+
+      # prepend an addition/subtraction symbol before terms unless
+      # it is positive and the first term of the expression
+      if c < 0:
+        s = s + "-"
+      elif c > 0 and s.len != 0:
+        s = s + "+"
+
+      a = math.abs c
+      if r == 0:
+          s = s + _str(quickfrac a)
+      else:
+        if a != 1:
+          s = s + _str(quickfrac a) + "x" + fmt(r)
+        else:
+          s = s + "x" + fmt(r)
+
+    if s == "":
+      s = "0"
+    s
+
+fn poly_eq p1, p2:
+  if p1.deg() != p2.deg():
+    return false
+  for i in range p1.deg()+1:
+    if p1.cs[i] != p2.cs[i]:
+      return false
+  return true
+
+fn poly_mul p1, p2:
+  cs = []
+  new_deg = p1.deg() + p2.deg()
+
+  for i in range new_deg + 1:
+    cs = append cs, 0
+
+  for i in range p1.deg() + 1:
+    for j in range p2.deg() + 1:
+      cs[i+j] = cs[i+j] + p1.cs[i]*p2.cs[j]
+
+  return Poly(cs)
+
+fn extend p, l:
+  shift p, 0, l
+
+fn shift p, j, l:
+  if p.deg() + j > l:
+    print "out of bounds shift"
+    return null
+
+  cs = []
+  for i in range l:
+    if i - j < 0 or i-j > p.deg():
+      cs = append cs, 0
+    else:
+      cs = append cs, p.cs[i-j]
+
+  Poly cs
+
+fn build_matrix ps:
+  total = 0
+  for p in ps:
+    total = total + p.deg()
+
+  cols = [] # each column is a power
+  for i in range ps.len:
+    other = Poly([1])
+    for k in range ps.len:
+      if k != i:
+        other = poly_mul other, ps[k]
+    for j in range ps[i].deg():
+      cols = append cols, shift other, j, total
+
+  M = []
+  for r in range total:
+    row = []
+    for c in range total:
+      row = append row, cols[c].coeff(r)
+    M = append M, row
+
+  M
+
+fn gaussian M:
+  for c in range M[0].len:
+    # argmax over rows in column
+    max_i = c
+    max_v = 0
+    for r in range c, M.len:
+      if math.abs(M[r][c]) > max_v:
+        max_v = math.abs(M[r][c])
+        max_i = r
+
+    if max_v == 0:
+      continue
+    else:
+      #swap rows
+      temp = M[c]
+      M[c] = M[max_i]
+      M[max_i] = temp
+
+      for i in range c+1, M.len:
+        f = M[i][c] / M[c][c]
+        for j in range c, M[0].len:
+          M[i][j] = M[i][j] - f*M[c][j]
+  M
+
+fn augment M, n:
+  if M.len < n.len:
+    print "incompatible lengths of matrix and vector.\nmatrix: " + _str(M.len) + "x" +_str(M[0].len) + "\nvector: " + _str(n.len)
+    return null
+  elif M.len > n.len:
+    n = extend(Poly(n), M.len).cs
+  for i in range M.len:
+    M[i] = append(M[i], n[i])
+  return M
+
+fn backsub A:
+  sz = A.len
+  x = []
+  for i in range sz:
+    x = append x, 0
+
+  for i in range sz:
+    r = (sz - 1) - i
+    s = A[r][sz]
+    for c in range r+1, sz:
+      s = s - A[r][c] * x[c]
+    x[r] = s / A[r][r]
+  x
+
+fn solve fs, n:
+  backsub gaussian augment build_matrix(fs), n
+
+fn exec fs, n:
+  sols = solve fs, n
+  display_sols fs, n, sols

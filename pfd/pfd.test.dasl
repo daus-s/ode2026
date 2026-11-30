@@ -1,0 +1,97 @@
+use test
+use pfd
+Poly = pfd.Poly
+poly_eq = pfd.poly_eq
+poly_mul = pfd.poly_mul
+shift = pfd.shift
+build_matrix = pfd.build_matrix
+solve = pfd.solve
+
+fn approx a, b:
+  d = a - b
+  if d < 0:
+    d = 0 - d
+  d < 0.000001
+
+fn list_eq a, b:
+  if a.len != b.len:
+    return false
+  for i in range a.len:
+    if not approx(a[i], b[i]):
+      return false
+  true
+
+fn check t, name, ok:
+  if ok:
+    t.succeed name
+  else:
+    t.fail name
+
+t = test.TestRunner()
+
+# Poly sanity
+check(t, "deg x2+5x+6", Poly([6, 5, 1]).deg() == 2)
+check(t, "eval x2+5x+6 @2", approx(Poly([6, 5, 1]).eval(2), 20))
+
+# poly_mul
+check(t, "mul (x+1)(x+1)", poly_eq(poly_mul(Poly([1, 1]), Poly([1, 1])), Poly([1, 2, 1])))
+check(t, "mul (x+2)(x+3)", poly_eq(poly_mul(Poly([2, 1]), Poly([3, 1])), Poly([6, 5, 1])))
+check(t, "mul by 1", poly_eq(poly_mul(Poly([6, 5, 1]), Poly([1])), Poly([6, 5, 1])))
+check(t, "mul by 0", poly_eq(poly_mul(Poly([6, 5, 1]), Poly([0])), Poly([0, 0, 0])))
+check(t, "mul commutes", list_eq(poly_mul(Poly([1, 2, 3]), Poly([4, 5])).cs, poly_mul(Poly([4, 5]), Poly([1, 2, 3])).cs))
+check(t, "mul (x2+1)(x2+4)", poly_eq(poly_mul(Poly([1, 0, 1]), Poly([4, 0, 1])), Poly([4, 0, 5, 0, 1])))
+pm = poly_mul(Poly([1, 2, 3]), Poly([4, 5]))
+check(t, "mul deg adds", pm.deg() == 3)
+check(t, "mul eval agrees", approx(pm.eval(2), Poly([1, 2, 3]).eval(2) * Poly([4, 5]).eval(2)))
+
+# shift
+check(t, "shift j=0 pad", poly_eq(shift(Poly([1, 2]), 0, 4), Poly([1, 2, 0, 0])))
+check(t, "shift j=2 pad", poly_eq(shift(Poly([1, 2]), 2, 5), Poly([0, 0, 1, 2, 0])))
+check(t, "shift exact fit", poly_eq(shift(Poly([1, 2]), 2, 4), Poly([0, 0, 1, 2])))
+
+# build_matrix
+M = build_matrix([Poly([1, 0, 1]), Poly([4, 0, 1])])
+r0 = M[0]
+r1 = M[1]
+r2 = M[2]
+r3 = M[3]
+
+check(t, "matrix r0", r0 == [4, 0, 1, 0])
+check(t, "matrix r1", r1 == [0, 4, 0, 1])
+check(t, "matrix r2", r2 == [1, 0, 1, 0])
+check(t, "matrix r3", r3 == [0, 1, 0, 1])
+check(t, "matrix square", M.len == 4 and r0.len == 4)
+
+ML = build_matrix([Poly([1, 1]), Poly([2, 1])])
+l0 = ML[0]
+l1 = ML[1]
+check(t, "matrix linear r0", list_eq(l0, [2, 1]))
+check(t, "matrix linear r1", list_eq(l1, [1, 1]))
+
+# solve
+check(t, "solve 2x2", list_eq(solve([[1, 1], [1, -1]], [3, 1]), [2, 1]))
+check(t, "solve needs pivot", list_eq(solve([[0, 1], [1, 0]], [5, 7]), [7, 5]))
+check(t, "solve 3x3", list_eq(solve([[2, 1, -1], [-3, -1, 2], [-2, 1, 2]], [8, -11, -3]), [2, 3, -1]))
+check(t, "solve identity", list_eq(solve([[1, 0], [0, 1]], [4, 9]), [4, 9]))
+
+# end to end, u = [B, A, D, C]
+u = solve(build_matrix([Poly([1, 0, 1]), Poly([4, 0, 1])]), [1, 0, 0, 0])
+check(t, "pfd quartic", list_eq(u, [1 / 3, 0, -1 / 3, 0]))
+
+u2 = solve(build_matrix([Poly([1, 1]), Poly([2, 1])]), [1, 0])
+check(t, "pfd 1/((x+1)(x+2))", list_eq(u2, [1, -1]))
+
+u3 = solve(build_matrix([Poly([1, 1]), Poly([2, 1])]), [5, 3])
+check(t, "pfd (3x+5)/((x+1)(x+2))", list_eq(u3, [2, 1]))
+
+# numeric check: decomposition matches original at x=1
+# 1/((1+1)(1+4)) = 0.1 ; (Ax+B)/(x2+1) + (Cx+D)/(x2+4) with A=C=0
+orig = 1 / (Poly([1, 0, 1]).eval(1) * Poly([4, 0, 1]).eval(1))
+decomp = u[0] / Poly([1, 0, 1]).eval(1) + u[2] / Poly([4, 0, 1]).eval(1)
+check(t, "decomp matches original @x=1", approx(orig, decomp))
+
+# residual: M*u == n
+res0 = r0[0] * u[0] + r0[1] * u[1] + r0[2] * u[2] + r0[3] * u[3]
+check(t, "residual row0", approx(res0, 1))
+
+t.report()

@@ -1,0 +1,23 @@
+use math
+# count zeroes of tan on interval (-4,31)
+fn count_zeroes:
+ l = -4
+ u = 31
+ i = 0
+ pi = math.pi
+ count = 0
+ fn npi k:
+   k*pi
+ while -1 * npi(i) > l or npi(i) < u:
+  if i == 0:
+    if npi(i) > l or npi(i) < u:
+      count = count + 1
+  else:
+    if -1*npi(i) > l:
+      count = count + 1
+    if npi(i) < u:
+      count = count + 1
+  i = i + 1
+ return count
+
+print count_zeroes()

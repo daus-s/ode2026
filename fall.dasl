@@ -1,0 +1,71 @@
+use math
+use str
+
+g = 9.8
+m = 710/g
+k1 = 0.23
+k2 = 4.5
+e = math.e
+
+
+fn v1 t:
+  (m*g/k1)*(1-e^(-1*t*k1/m))
+
+v15 = v1 15
+
+fn v2 t:
+  (m*g/k2)-(m*g/k2 - v15)*e^(-1*t*k2/m)
+
+fn s1 t:
+  (m*g/k1)*t + (m^2*g/k1^2)*e^(-1*k1*t/m) - (m^2*g/k1^2)
+
+fn s2 t:
+  (m*g/k2)*t + (m^2*g/k2^2 - m*v15/k2)*e^(-1*k2*t/m) + (m*v15/k2 - m^2*g/k2^2)
+
+fn S t:
+  s = 0
+  s = s + s1 math.min 15, t
+  if t > 15:
+    s = s + s2 (t-15)
+  s
+
+# for i in range 379:
+#   s = 0
+#   s = s + s1 math.min 15, i/10
+#   if i / 10 > 15:
+#     s = s + s2 (i/10-15)
+#   w = 144
+#   c = math.round ( s / (4500 / w))
+#   buf = ""
+#   buf = buf + str.rep " ", w - c
+#   buf = buf + str.rep ".", c
+#   buf = buf + "|"
+#   if i % 10 == 0:
+#     add_dec = true
+#   if i < 100:
+#     buf = buf + " " + _str i/10
+#   else:
+#     buf = buf + _str i/10
+#   if add_dec:
+#     buf = buf + ".0"
+#     add_dec = false
+#   print buf
+
+print "=========constants============"
+print "mg/k2=" + _str m*g/k2
+print "m^2g/k2^2 - mv15/k2=" + _str (m*m*g/k2/k2 - m*v15/k2)
+print "=============================="
+
+print S 20 # s(20) = s1(15)+s2(5)
+print v2 5 # v(20) = v2(20-15) = v2(5)
+print S 15
+
+t = 0
+x = 0
+while true:
+  x = S t
+  if x > 4500:
+    break
+  else:
+    t = t + 0.01
+print "reaches ground at: " + _str(t) + "s"

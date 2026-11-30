@@ -1,0 +1,43 @@
+use math
+e = math.e
+
+fn f x:
+  e^(x^2/2)
+
+fn f1 x:
+  x*f x
+
+fn f2 x:
+  (x^2+1)*f x
+
+fn f3 x:
+  (3*x + x^3)*f x
+
+fn f4 x:
+  (3+6*x^2+x^4)*f x
+
+fn f5 x:
+  (15*x+10*x^3+x^5)*f x
+
+fn f6 x:
+  (15+45*x^2+15*x^4+x^6)*f x
+
+fn f7 x:
+  (105*x + 105*x^3 + 21*x^5 + x^7)*f x
+
+fn fact n:
+  if n == 0 or n == 1:
+    return 1
+  return n * fact(n-1)
+
+fn T x, fs, a:
+  coeffs = []
+  for f in fs:
+    coeffs = append coeffs, f a
+
+  sum = 0
+  for i in range coeffs.len:
+    sum = sum + (coeffs[i]*(x-a)^i)/(fact i)
+  return sum
+
+print T 2, [f, f1, f2, f3, f4, f5, f6, f7], 0

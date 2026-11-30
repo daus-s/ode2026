@@ -1,0 +1,10 @@
+# ignore textbook pdf
+textbook.pdf
+
+# ignore saved answers
+*/answers.txt
+*/answers
+
+
+#dont upload homework (yet)
+*.pdf

@@ -1,0 +1,36 @@
+use math
+
+# get fraction within some tolerance epsilon
+EPSILON = 0.00000000000001
+
+fn quickfrac dec:
+  i = 1
+  while true:
+    if (dec*i % 1) < EPSILON:
+      den = i
+      break
+    else:
+      i = i + 1
+  num = dec * den
+
+  return Frac(num, den)
+
+obj Frac:
+  fn _init n, d:
+    if _type(n) != "number" or _type(d) != "number":
+      print "Fraction needs two numbers to be created. \n\texpected: [number, number] \n\tgot: " + _type n + "and " + _type d
+    self.num = n
+    self.den = d
+
+    while math.gcf(self.num, self.den) != 1:
+      for r in range math.floor(math.sqrt(math.min(self.num, self.den))):
+        if self.num % r == 0 and self.den % r == 0:
+          self.num = self.num / r
+          self.den = self.den / r
+
+
+  fn _str:
+    if self.den == 1:
+      return _str self.num
+    else:
+      return "("+_str(self.num)+"/"+_str(self.den)+")"

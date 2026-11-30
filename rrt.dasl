@@ -1,0 +1,63 @@
+use math
+
+fn factors n:
+  n = math.abs n
+  if not n % 1 == 0:
+    print "factors only defined for integer numbers"
+    return null
+  fs = []
+  for i in range(1, math.ceil math.sqrt n + 1):
+    if n % i == 0:
+      fs = append fs, i
+      fs = append fs, n / i
+  return fs
+
+# given an ordered list of the coefficients of a polynomial
+# rrt will return a list of all possible rational roots
+fn rrt cs:
+  if cs.len == 1 or cs.len == 0:
+    print "the RRT does not apply to constants and 0-term polynomials"
+    return null
+  ps = factors(cs[cs.len-1])
+  qs = factors(cs[0])
+
+  candidates = []
+  for p in ps:
+    for q in qs:
+      candidates = append(candidates, p/q)
+      candidates = append(candidates, -1*p/q)
+  return dedup candidates
+
+# when passed a value, synthetic division performs synthetic division
+# to determine whether that value is a root or not. constrained to
+# arithemetic interpretation of numbers rather than symbolic.
+fn synthetic cs, r:
+  rem = 0
+  for c in cs:
+    rem = c + (rem * r)
+  return rem == 0
+
+
+fn dedup ls:
+  seen = []
+  for l in ls:
+    add = true
+    for s in seen:
+      if l == s:
+        add = false
+    if add:
+      seen = append seen, l
+  return seen
+
+
+fn rational_zeroes ps:
+  zs = []
+  cs = rrt ps
+  for c in cs:
+    if synthetic ps, c:
+      zs = append zs, c
+  return zs
+
+# our polynomial is r^3 + 3r^2 + 0r - 4
+# we must find the zeroes
+print rational_zeroes([1, 3, 0, -4])
