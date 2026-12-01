@@ -249,5 +249,9 @@ fn solve fs, n:
   backsub gaussian augment build_matrix(fs), n
 
 fn exec fs, n:
+  f2 = []
+  for f in fs:
+    f2 = append(f2, Poly(f))
+  fs = f2
   sols = solve fs, n
   display_sols fs, n, sols

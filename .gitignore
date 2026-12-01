@@ -8,3 +8,7 @@ textbook.pdf
 
 #dont upload homework (yet)
 *.pdf
+
+
+small/
+hw/

@@ -1,10 +1,24 @@
 use pfd.pfd
 
 print "q29:"
-pfd.exec([pfd.Poly([0,0,1]), pfd.Poly([9,-6,1])], [1])
+pfd.exec([[0,0,1], [9,-6,1]], [1])
 print "::"
 
 
 print "q33:"
-pfd.exec([pfd.Poly([0,1]), pfd.Poly([2,-2,1])], [1])
+pfd.exec([[0,1], [2,-2,1]], [1])
+print "::"
+
+
+print "q51:"
+pfd.exec([[0,1], [1,1]], [1])
+print "::"
+
+
+print "q71:"
+pfd.exec([[0,1], [1,1]], [5])
+print "::"
+
+print "q75:"
+pfd.exec([[1,0,1], [4,0,1]], [1])
 print "::"
