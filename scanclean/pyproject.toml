@@ -1,0 +1,23 @@
+[project]
+name = "scanclean"
+version = "0.1.0"
+description = "Clean up scanned PDFs: flatten lighting, whiten paper, quantize colors, shrink size"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "opencv-python-headless",
+    "pillow",
+    "img2pdf",
+    "pypdfium2",
+]
+
+[project.scripts]
+scanclean = "scanclean.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scanclean"]
