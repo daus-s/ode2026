@@ -1,0 +1,73 @@
+use math
+use poly
+
+Poly = poly.Poly
+
+obj Complex:
+  fn _init a, b:
+    self.a = a
+    self.b = b
+
+  fn _str:
+    if self.b == 0:
+      _str(self.a)
+    elif self.a == 0:
+      _str(self.b) + "i"
+    else:
+      if self.b < 0:
+        _str(self.a) + _str(self.b) + "i"
+      else:
+        _str(self.a) + "+" + _str(self.b) + "i"
+
+  fn Re:
+    self.a
+
+  fn Im:
+    self.b
+
+  fn inv:
+    Complex(-1*self.a, -1*self.b)
+
+fn quadratic cs:
+  a = cs[2]
+  b = cs[1]
+  c = cs[0]
+
+  d = b^2-4*a*c
+
+  if d < 0:
+    # complex case
+    re = -1*b/2/a
+    im = math.sqrt(-1*d)/2/a
+
+    [Complex(re, im), Complex(re, -1*im)]
+  elif d > 0:
+    # distinct reals
+    ra = -1*b/2/a
+    ir = math.sqrt(-1*d)/2/a
+
+    [Complex(ra+ir, 0), Complex(ra-ir, 0)]
+  elif d == 0:
+    # single root
+    [Complex(-1*b/2/a, 0)]
+
+fn exec cs:
+  if cs.len != 3:
+    print "cant do quadratic on non-quadratic"
+    return null
+  rs = quadratic cs
+
+  s = _str Poly cs
+  s = s + "="
+
+  for r in rs:
+    opp = r.inv()
+    if opp.Re() > 0:
+      s = s + "(x+" + _str(opp) + ")"
+    else:
+      s = s + "(x" + _str(opp) + ")"
+    if rs.len == 1:
+      s = s + "²"
+
+
+  print s

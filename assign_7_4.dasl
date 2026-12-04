@@ -1,6 +1,17 @@
-use pfd.pfd
-
+use lib.pfd
+use lib.quad
 
 print "q9:"
 pfd.exec([[1,0,1],[1,1]], [0,2])
+print "::"
+
+
+print "q71:"
+pfd.exec([[0,1],[10,2,1]], [10])
+quad.exec([10,2,1])
+print "::"
+
+
+print "q72:"
+quad.exec([1,2,1])
 print "::"

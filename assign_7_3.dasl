@@ -1,4 +1,4 @@
-use pfd.pfd
+use lib.pfd
 
 print "q29:"
 pfd.exec([[0,0,1], [9,-6,1]], [1])

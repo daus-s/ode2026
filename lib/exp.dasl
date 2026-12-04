@@ -1,0 +1,19 @@
+use str
+
+fn fmt n:
+  if n == 1:
+    return ""
+  if _type(n) != "number":
+    return null
+  s = _str n
+  s = str.replace s, "0", "⁰"
+  s = str.replace s, "1", "¹"
+  s = str.replace s, "2", "²"
+  s = str.replace s, "3", "³"
+  s = str.replace s, "4", "⁴"
+  s = str.replace s, "5", "⁵"
+  s = str.replace s, "6", "⁶"
+  s = str.replace s, "7", "⁷"
+  s = str.replace s, "8", "⁸"
+  s = str.replace s, "9", "⁹"
+  s
