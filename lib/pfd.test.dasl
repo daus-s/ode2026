@@ -1,11 +1,18 @@
 use test
 use pfd
-Poly = pfd.Poly
-poly_eq = pfd.poly_eq
-poly_mul = pfd.poly_mul
-shift = pfd.shift
+use poly
+
+Poly = poly.Poly
+poly_eq = poly.poly_eq
+poly_mul = poly.poly_mul
+shift = poly.shift
 build_matrix = pfd.build_matrix
 solve = pfd.solve
+
+backsub = pfd.backsub
+gaussian = pfd.gaussian
+augment = pfd.augment
+
 
 fn approx a, b:
   d = a - b
@@ -69,19 +76,25 @@ check(t, "matrix linear r0", list_eq(l0, [2, 1]))
 check(t, "matrix linear r1", list_eq(l1, [1, 1]))
 
 # solve
-check(t, "solve 2x2", list_eq(solve([[1, 1], [1, -1]], [3, 1]), [2, 1]))
-check(t, "solve needs pivot", list_eq(solve([[0, 1], [1, 0]], [5, 7]), [7, 5]))
-check(t, "solve 3x3", list_eq(solve([[2, 1, -1], [-3, -1, 2], [-2, 1, 2]], [8, -11, -3]), [2, 3, -1]))
-check(t, "solve identity", list_eq(solve([[1, 0], [0, 1]], [4, 9]), [4, 9]))
+check(t, "solve 2x2", list_eq(solve([Poly([1, 1]),Poly([1, -1])], [3, 1]), [1, 2]))
+
+
+fn linsolve M, b:
+  backsub gaussian augment M, b
+
+check(t, "solve needs pivot", list_eq(linsolve([[0,1],[1,0]], [7, 5]), [5,7]))
+check(t, "solve 3x3", list_eq(linsolve([[2, 1, -1], [-3, -1, 2], [-2, 1, 2]], [8, -11, -3]), [2, 3, -1]))
+check(t, "solve identity", list_eq(linsolve([[1, 0], [0, 1]], [4, 9]), [4, 9]))
+
 
 # end to end, u = [B, A, D, C]
-u = solve(build_matrix([Poly([1, 0, 1]), Poly([4, 0, 1])]), [1, 0, 0, 0])
+u = solve([Poly([1, 0, 1]), Poly([4, 0, 1])], [1, 0, 0, 0])
 check(t, "pfd quartic", list_eq(u, [1 / 3, 0, -1 / 3, 0]))
 
-u2 = solve(build_matrix([Poly([1, 1]), Poly([2, 1])]), [1, 0])
+u2 = solve([Poly([1, 1]), Poly([2, 1])], [1, 0])
 check(t, "pfd 1/((x+1)(x+2))", list_eq(u2, [1, -1]))
 
-u3 = solve(build_matrix([Poly([1, 1]), Poly([2, 1])]), [5, 3])
+u3 = solve([Poly([1, 1]),Poly([2, 1])], [5, 3])
 check(t, "pfd (3x+5)/((x+1)(x+2))", list_eq(u3, [2, 1]))
 
 # numeric check: decomposition matches original at x=1

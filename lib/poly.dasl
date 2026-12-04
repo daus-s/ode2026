@@ -17,7 +17,19 @@ obj Poly:
     s
 
   fn deg:
-    self.cs.len - 1
+    for i in range self.cs.len:
+      r = self.cs.len - i - 1
+      if self.cs[r] != 0:
+        break
+    return r
+
+
+  fn add other:
+    if self.deg() < other.deg():
+      self = shift self, other.deg()-self.deg(), other.deg()+1
+    for i in range self.cs.len:
+      self.cs[i] = self.cs[i] + other.cs[i]
+
 
   fn single_termed:
     present = false
@@ -34,11 +46,6 @@ obj Poly:
       if self.cs[i] != 0:
         return false
     return true
-
-  fn coeff n:
-    if n > self.cs.len:
-      return null
-    self.cs[n]
 
   fn _str:
     s = ""

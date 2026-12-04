@@ -4,7 +4,11 @@ use quickfrac
 use poly
 use exp
 
-
+Poly = poly.Poly
+poly_eq = poly.poly_eq
+poly_mul = poly.poly_mul
+extend = poly.extend
+shift = poly.shift
 quickfrac = quickfrac.quickfrac
 
 fn display_sols fs, n, sols:
@@ -55,14 +59,6 @@ fn display_frac num, dens:
   bar = str.rep "─", w
   return [ns, bar, ds]
 
-Poly = poly.Poly
-poly_eq = poly.poly_eq
-poly_mul = poly.poly_mul
-extend = poly.extend
-shift = poly.shift
-
-
-
 fn build_matrix ps:
   total = 0
   for p in ps:
@@ -81,7 +77,7 @@ fn build_matrix ps:
   for r in range total:
     row = []
     for c in range total:
-      row = append row, cols[c].coeff(r)
+      row = append row, cols[c].cs[r]
     M = append M, row
 
   M

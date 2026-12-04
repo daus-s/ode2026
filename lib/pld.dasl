@@ -1,0 +1,28 @@
+# polynomial long division
+use poly
+use rational
+
+fn div p, d:
+  if p.deg() <= d.deg():
+    return null
+
+  d = poly.extend(d, p.deg()+1)
+  print p, d
+
+  for i in range p.cs.len:
+    ks = []
+    x = 0
+    for j in range i, d.cs.len:
+      flag = true
+      print d.cs[j]
+      if d.cs[j] != 0:
+        f = p.cs[i]/d.cs[j]
+        flag = false
+        x = j
+      if not flag:
+        ks = append ks, -1*f*d.cs[j]
+    p.add(poly.Poly ks)
+    print p
+  print x
+
+print(div poly.Poly([1,2,1]), poly.Poly([1,1]))

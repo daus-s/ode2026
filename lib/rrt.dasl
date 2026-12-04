@@ -60,4 +60,4 @@ fn rational_zeroes ps:
 
 # our polynomial is r^3 + 3r^2 + 0r - 4
 # we must find the zeroes
-print rational_zeroes([1, 3, 0, -4])
+# print rational_zeroes([1, 3, 0, -4])
