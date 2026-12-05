@@ -8,7 +8,16 @@ obj Poly:
   # Ex: x^2 + 5x + 6
   # cs: [6, 5, 1]
   fn _init cs:
-    self.cs = cs
+    if _type(cs) == "Term":
+      t = cs
+      cs = []
+      for i in range t.deg():
+        cs = append cs, 0
+      cs = append cs, t
+    elif _type(cs) == "array":
+      self.cs = []
+      for c in cs:
+        self.cs = append self.cs, c
 
   fn eval x:
     s = 0
@@ -17,19 +26,28 @@ obj Poly:
     s
 
   fn deg:
+    R = self.cs.len - 1
     for i in range self.cs.len:
-      r = self.cs.len - i - 1
+      r = R - i
       if self.cs[r] != 0:
         break
     return r
 
+  fn tw_add t:
+    self.cs[t.deg] = self.cs[t.deg] + t.coeff
 
-  fn add other:
-    if self.deg() < other.deg():
-      self = shift self, other.deg()-self.deg(), other.deg()+1
-    for i in range self.cs.len:
-      self.cs[i] = self.cs[i] + other.cs[i]
-
+  fn combine other:
+    if _type(other) == "Term":
+      self.tw_add other
+      return null
+    else:
+      if self.deg() < other.deg():
+        self = extend(self, other.deg()+1)
+      else:
+        other = extend(other, self.deg()+1)
+      for i in range self.cs.len:
+        if i <= other.deg():
+          self.cs[i] = self.cs[i] + other.cs[i]
 
   fn single_termed:
     present = false
@@ -40,6 +58,20 @@ obj Poly:
         present = true
     return true
 
+  fn leading_term:
+    Term self.cs[self.deg()], self.deg()
+
+  fn is_neg():
+    self.leading_term().coeff < 0
+
+  fn is_pos():
+    self.leading_term().coeff > 0
+
+  fn zero():
+    for c in self.cs:
+      if c != 0:
+        return false
+    return true
 
   fn const:
     for i in range 1, self.cs.len:
@@ -76,6 +108,25 @@ obj Poly:
     if s == "":
       s = "0"
     s
+
+obj Term:
+  fn _init coeff, deg:
+    self.coeff = coeff
+    self.deg = deg
+
+  fn _str:
+    cs = []
+    for i in range self.deg:
+      cs = append cs, 0
+    cs = append cs, self.coeff
+    return _str Poly cs
+
+  fn to_poly:
+    cs = []
+    for i in range self.deg:
+      cs = append cs, 0
+    cs = append cs, self.coeff
+    return Poly cs
 
 fn poly_eq p1, p2:
   if p1.deg() != p2.deg():

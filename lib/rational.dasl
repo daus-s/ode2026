@@ -1,0 +1,22 @@
+use math
+use str
+
+obj Rational:
+  fn _init n, d:
+    self.n = n
+    self.d = d
+
+  fn _str:
+    if self.n.zero():
+      return ""
+    ns = _str self.n
+    ds = _str self.d
+    l = math.max ns.len, ds.len
+    l = l + 2
+    ns = str.rep (" ",  math.max(math.ceil( l/2 - ns.len/2 ), 0)) + _str ns
+    fb = str.rep ("_", l)
+    ds = str.rep (" ",  math.max(math.ceil( l/2 - ds.len/2 ), 0)) + _str ds
+    return ns + "\n" + fb + "\n" + ds
+
+  fn zero:
+    self.n.zero

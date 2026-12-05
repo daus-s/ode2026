@@ -1,28 +1,71 @@
 # polynomial long division
+use math
+use str
+
 use poly
 use rational
 
+
 fn div p, d:
-  if p.deg() <= d.deg():
-    return null
+  q = poly.Poly([0])
+  q = poly.extend(q, p.deg()-d.deg()+1)
 
   d = poly.extend(d, p.deg()+1)
-  print p, d
 
-  for i in range p.cs.len:
-    ks = []
-    x = 0
-    for j in range i, d.cs.len:
-      flag = true
-      print d.cs[j]
-      if d.cs[j] != 0:
-        f = p.cs[i]/d.cs[j]
-        flag = false
-        x = j
-      if not flag:
-        ks = append ks, -1*f*d.cs[j]
-    p.add(poly.Poly ks)
-    print p
-  print x
+  N = p.deg()
+  for i in range p.deg() + 1:
+    if p.deg() < d.deg():
+      return Frunction q, rational.Rational p, d
+    num_lead = p.leading_term()
+    den_lead = d.leading_term()
 
-print(div poly.Poly([1,2,1]), poly.Poly([1,1]))
+
+    cf = num_lead.coeff / den_lead.coeff
+    xp = p.deg() - d.deg()
+    q.combine poly.Term(cf, xp)
+
+    p.combine poly.poly_mul(poly.Term(-1*cf, xp).to_poly(), d)
+
+  return Frunction q, rational.Rational(p, d)
+
+# fraction of functions
+obj Frunction:
+  # p: Poly
+  # r: Ratio
+  fn _init p, r:
+    self.p = p
+    self.r = r
+
+  fn _str:
+    pl1 = str.rep(" ", _str(self.p).len)
+    pl2 = _str(self.p)
+    pl3 = str.rep(" ", _str(self.p).len)
+
+    rs = _str self.r
+    if rs.len > 0:
+      rs = str.split(rs, "\n")
+      if rs.len != 3:
+        return null
+      rl1 = rs[0]
+      rl2 = rs[1]
+      rl3 = rs[2]
+
+      pl1 + "   " + rl1 + "\n" + pl2 + " + " + rl2 + "\n" + pl3 + "   " + rl3
+    else:
+      pl2
+
+  fn whole:
+    self.r.zero
+
+fn exec ns, ds:
+  n = poly.Poly ns
+  d = poly.Poly ds
+  q_str = "(" + _str(n) + ") ÷ (" + _str(d) + ") = "
+
+  ans = div n, d
+  if ans.whole():
+    print q_str + _str ans
+  else:
+    pad = str.rep(" ", q_str.len)
+    a_strs = str.split _str(ans), "\n"
+    print pad + a_strs[0] + "\n" + q_str + a_strs[1] + "\n" + pad + a_strs[2]

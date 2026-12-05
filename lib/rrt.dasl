@@ -1,4 +1,5 @@
 use math
+use poly
 
 fn factors n:
   n = math.abs n
@@ -15,25 +16,28 @@ fn factors n:
 # given an ordered list of the coefficients of a polynomial
 # rrt will return a list of all possible rational roots
 fn rrt cs:
-  if cs.len == 1 or cs.len == 0:
+  P = poly.Poly cs
+  if P.deg() < 1:
     print "the RRT does not apply to constants and 0-term polynomials"
     return null
-  ps = factors(cs[cs.len-1])
-  qs = factors(cs[0])
+  ps = factors(cs[0])
+  qs = factors(cs[cs.len-1])
 
-  candidates = []
+  #  k(c)andidate roots
+  ks = []
   for p in ps:
     for q in qs:
-      candidates = append(candidates, p/q)
-      candidates = append(candidates, -1*p/q)
-  return dedup candidates
+      ks = append(ks, p/q)
+      ks = append(ks, -1*p/q)
+  return dedup ks
 
 # when passed a value, synthetic division performs synthetic division
 # to determine whether that value is a root or not. constrained to
 # arithemetic interpretation of numbers rather than symbolic.
 fn synthetic cs, r:
   rem = 0
-  for c in cs:
+  for i in range cs.len:
+    c = cs[cs.len-1-i]
     rem = c + (rem * r)
   return rem == 0
 
