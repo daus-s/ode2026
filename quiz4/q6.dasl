@@ -1,3 +1,26 @@
-use super.rrt
+use super.lib.rrt
+use super.lib.poly
+use super.lib.pld
 
-print rrt
+# f x = x^3 - 4x^2 + 5x - 2
+f = [-2, 5, -4, 1]
+rs = rrt.rational_zeroes f
+
+ps = []
+for r in rs:
+  ps = append ps, poly.Poly([-1*r,1])
+
+P = poly.Poly f
+for p in ps:
+  res = pld.div P, p
+  if not res.whole():
+    print "rational root is not a divisor? call terrance tao"
+  else:
+    P = res.p
+ps = append ps, P
+
+s = ""
+for factor in ps:
+  s = s + "(" + _str(factor) + ")"
+
+print _str(poly.Poly f) + "=" + s
