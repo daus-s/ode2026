@@ -8,12 +8,15 @@ obj Poly:
   # Ex: x^2 + 5x + 6
   # cs: [6, 5, 1]
   fn _init cs:
+    self.mode = true
+    self.var = "x"
     if _type(cs) == "Term":
       t = cs
       cs = []
       for i in range t.deg():
         cs = append cs, 0
       cs = append cs, t
+      self.cs = cs
     elif _type(cs) == "array":
       self.cs = []
       for c in cs:
@@ -25,13 +28,19 @@ obj Poly:
       s = s + self.cs[i] * (x ^ i)
     s
 
+  fn dec:
+    self.mode = false
+
+  fn frac:
+    self.mode = true
+
   fn deg:
     R = self.cs.len - 1
     for i in range self.cs.len:
       r = R - i
       if self.cs[r] != 0:
-        break
-    return r
+        return r
+    return -1
 
   fn tw_add t:
     self.cs[t.deg] = self.cs[t.deg] + t.coeff
@@ -41,13 +50,17 @@ obj Poly:
       self.tw_add other
       return null
     else:
-      if self.deg() < other.deg():
-        self = extend(self, other.deg()+1)
-      else:
-        other = extend(other, self.deg()+1)
+      self.extend(other.deg()+1)
       for i in range self.cs.len:
         if i <= other.deg():
           self.cs[i] = self.cs[i] + other.cs[i]
+        else:
+          break
+
+  fn extend l:
+    for i in range l-self.deg() - 1:
+      self.cs = append self.cs, 0
+
 
   fn single_termed:
     present = false
@@ -61,13 +74,13 @@ obj Poly:
   fn leading_term:
     Term self.cs[self.deg()], self.deg()
 
-  fn is_neg():
+  fn is_neg:
     self.leading_term().coeff < 0
 
-  fn is_pos():
+  fn is_pos:
     self.leading_term().coeff > 0
 
-  fn zero():
+  fn zero:
     for c in self.cs:
       if c != 0:
         return false
@@ -79,35 +92,60 @@ obj Poly:
         return false
     return true
 
+  fn ddx:
+    dcs = []
+    for i in range 1, self.cs.len:
+      dcs = append dcs, i*self.cs[i]
+    if dcs.len == 0:
+      dcs = [0]
+
+    p = Poly dcs
+    p.mode = self.mode
+    return p
+
+  fn mul_const n:
+    for i in range self.cs.len:
+      self.cs[i] = self.cs[i] * n
+
   fn _str:
     s = ""
-    for i in range self.cs.len:
-      r = self.cs.len - 1 - i
+    for i in range self.deg()+1:
+      r = self.deg() - i
       c = self.cs[r]
 
       # don't write anything if the coeff is 0
-      if c == 0:
-        continue
+      if c != 0:
+        # prepend an addition/subtraction symbol before terms unless
+        # it is positive and the first term of the expression
+        if c < 0:
+          s = s + "-"
+        elif c > 0 and s.len != 0:
+          s = s + "+"
 
-      # prepend an addition/subtraction symbol before terms unless
-      # it is positive and the first term of the expression
-      if c < 0:
-        s = s + "-"
-      elif c > 0 and s.len != 0:
-        s = s + "+"
-
-      a = math.abs c
-      if r == 0:
-          s = s + _str(quickfrac a)
-      else:
-        if a != 1:
-          s = s + _str(quickfrac a) + "x" + exp.fmt(r)
+        a = math.abs c
+        a_str = ""
+        if self.mode:
+          a_str = _str quickfrac a
         else:
-          s = s + "x" + exp.fmt(r)
+          a_str = _str a
+
+        if r == 0:
+            s = s + a_str
+        else:
+          if a != 1:
+            s = s + a_str +  self.var + exp.fmt(r)
+          else:
+            s = s +  self.var + exp.fmt(r)
 
     if s == "":
       s = "0"
     s
+
+  fn copy:
+    p = Poly(self.cs)
+    if not self.mode:
+      p.dec()
+    p
 
 obj Term:
   fn _init coeff, deg:
@@ -132,7 +170,7 @@ fn poly_eq p1, p2:
   if p1.deg() != p2.deg():
     return false
   for i in range p1.deg()+1:
-    if p1.cs[i] != p2.cs[i]:
+    if math.abs(p1.cs[i] - p2.cs[i]) >  0.000000000001:
       return false
   return true
 
@@ -149,8 +187,6 @@ fn poly_mul p1, p2:
 
   return Poly(cs)
 
-fn extend p, l:
-  shift p, 0, l
 
 fn shift p, j, l:
   if p.deg() + j > l:

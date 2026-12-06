@@ -3,13 +3,17 @@ use str
 use quickfrac
 use poly
 use exp
+use lin_alg
 
 Poly = poly.Poly
 poly_eq = poly.poly_eq
 poly_mul = poly.poly_mul
-extend = poly.extend
 shift = poly.shift
 quickfrac = quickfrac.quickfrac
+
+backsub = lin_alg.backsub
+gaussian = lin_alg.gaussian
+augment = lin_alg.augment
 
 fn display_sols fs, n, sols:
   lhs = display_frac Poly(n), fs
@@ -82,55 +86,9 @@ fn build_matrix ps:
 
   M
 
-fn gaussian M:
-  for c in range M[0].len:
-    # argmax over rows in column
-    max_i = c
-    max_v = 0
-    for r in range c, M.len:
-      if math.abs(M[r][c]) > max_v:
-        max_v = math.abs(M[r][c])
-        max_i = r
-
-    if max_v == 0:
-      continue
-    else:
-      #swap rows
-      temp = M[c]
-      M[c] = M[max_i]
-      M[max_i] = temp
-
-      for i in range c+1, M.len:
-        f = M[i][c] / M[c][c]
-        for j in range c, M[0].len:
-          M[i][j] = M[i][j] - f*M[c][j]
-  M
-
-fn augment M, n:
-  if M.len < n.len:
-    print "incompatible lengths of matrix and vector.\nmatrix: " + _str(M.len) + "x" +_str(M[0].len) + "\nvector: " + _str(n.len)
-    return null
-  elif M.len > n.len:
-    n = extend(Poly(n), M.len).cs
-  for i in range M.len:
-    M[i] = append(M[i], n[i])
-  return M
-
-fn backsub A:
-  sz = A.len
-  x = []
-  for i in range sz:
-    x = append x, 0
-
-  for i in range sz:
-    r = (sz - 1) - i
-    s = A[r][sz]
-    for c in range r+1, sz:
-      s = s - A[r][c] * x[c]
-    x[r] = s / A[r][r]
-  x
-
 fn solve fs, n:
+  for i in range(fs.len - n.len):
+    n = append n, 0
   backsub gaussian augment build_matrix(fs), n
 
 fn exec fs, n:

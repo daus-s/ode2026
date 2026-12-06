@@ -1,0 +1,11 @@
+use super.lib.quad
+use super.lib.lin_alg
+
+
+quad.exec([2,1,1])
+
+
+M = [[1, 1],[1/4,1/8]]
+v = [3, 1/2]
+
+print lin_alg.backsub lin_alg.gaussian lin_alg.augment M, v

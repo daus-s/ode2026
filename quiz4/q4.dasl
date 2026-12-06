@@ -1,0 +1,10 @@
+use super.lib.lin_alg
+
+backsub = lin_alg.backsub
+gaussian = lin_alg.gaussian
+augment = lin_alg.augment
+
+M = [[1,1],[-3, -13]]
+v = [1,-23]
+
+print backsub gaussian augment M, v

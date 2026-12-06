@@ -1,0 +1,54 @@
+use math
+
+fn gaussian M:
+  for c in range M[0].len:
+    # argmax over rows in column
+    max_i = c
+    max_v = 0
+    for r in range c, M.len:
+      if math.abs(M[r][c]) > max_v:
+        max_v = math.abs(M[r][c])
+        max_i = r
+
+    if max_v == 0:
+      continue
+    else:
+      #swap rows
+      temp = M[c]
+      M[c] = M[max_i]
+      M[max_i] = temp
+
+      for i in range c+1, M.len:
+        f = M[i][c] / M[c][c]
+        for j in range c, M[0].len:
+          M[i][j] = M[i][j] - f*M[c][j]
+  M
+
+fn augment M, n:
+  if M.len < n.len:
+    print "incompatible lengths of matrix and vector.\nmatrix: " + _str(M.len) + "x" +_str(M[0].len) + "\nvector: " + _str(n.len)
+    return null
+  elif M.len > n.len:
+    n = extend n, M.len
+  for i in range M.len:
+    M[i] = append(M[i], n[i])
+  return M
+
+fn extend ls, l:
+  for i in range(l-ls.len):
+    ls = append ls, 0
+  ls
+
+fn backsub A:
+  sz = A.len
+  x = []
+  for i in range sz:
+    x = append x, 0
+
+  for i in range sz:
+    r = (sz - 1) - i
+    s = A[r][sz]
+    for c in range r+1, sz:
+      s = s - A[r][c] * x[c]
+    x[r] = s / A[r][r]
+  x

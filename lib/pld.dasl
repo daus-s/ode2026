@@ -8,9 +8,9 @@ use rational
 
 fn div p, d:
   q = poly.Poly([0])
-  q = poly.extend(q, p.deg()-d.deg()+1)
+  q.extend(p.deg()-d.deg()+1)
 
-  d = poly.extend(d, p.deg()+1)
+  d.extend(p.deg()+1)
 
   N = p.deg()
   for i in range p.deg() + 1:

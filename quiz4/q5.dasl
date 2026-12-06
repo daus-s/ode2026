@@ -1,0 +1,35 @@
+use list
+
+use super.lib.lin_alg
+use super.lib.poly
+
+backsub = lin_alg.backsub
+
+cs = backsub([[ 324, -216,  144, -1908 ],[ 0, 324, -432, 6048 ],[ 0, 0, 324, 324 ]])
+p = poly.Poly (cs)
+p.dec
+print "solution: " + _str p
+
+fn L p:
+  d_Eq = poly.poly_mul (poly.Poly([18, -6, 1]),poly.Poly([18, -6, 1]))
+  d_Eq.var = "D"
+  yp = poly.Poly([0])
+  for i in range d_Eq.deg()+1:
+    f = p.copy()
+    for j in range i:
+      f = f.ddx()
+    f.mul_const(d_Eq.cs[i])
+    yp.combine f
+  yp
+
+print "does the linear operator give us our expected polynomial?"
+expected = poly.Poly([-1908, 6048, 324])
+rhs = L p
+ans = poly.poly_eq (expected, rhs)
+if not ans:
+  print "no. got " + _str(rhs) + ", expected " + _str(expected) + "instead"
+else:
+  acc = 0
+  for c in p.cs:
+    acc = acc + c
+  print "yes, " +_str(p) + " is the only polynomial solution. the sum of its coefficients is " + _str(acc) + "."
