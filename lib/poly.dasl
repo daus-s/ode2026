@@ -103,6 +103,10 @@ obj Poly:
     p.mode = self.mode
     return p
 
+  fn monic:
+    f = 1/self.cs[self.deg()]
+    self.mul_const f
+
   fn mul_const n:
     for i in range self.cs.len:
       self.cs[i] = self.cs[i] * n

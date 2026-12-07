@@ -1,5 +1,6 @@
 use math
 use str
+use rrt
 
 obj Rational:
   fn _init n, d:
@@ -20,3 +21,43 @@ obj Rational:
 
   fn zero:
     self.n.zero
+
+  fn simplify:
+    gcf = poly_gcf self.n, self.d
+
+    top = pld.div(self.n, gcf)
+    bot = pld.div(self.d, gcf)
+    if not top.whole():
+      print "gcf" +_str(gcf)+" is not a factor of the numerator " + _str(self.n) + "."
+      return null
+    if not bot.whole():
+      print "gcf" +_str(gcf)+" is not a factor of the denominator " + _str(self.d) + "."
+      return null
+
+    # only reassign when gcf is non constant
+    # otherwise we take care in the next case
+    if gcf.deg() > 0:
+      self.n = top.p
+      self.d = bot.p
+
+    # normalize regardless
+    c = 1 / self.d.cs[self.d.deg()]
+    self.n.mul_const c
+    self.d.mul_const c
+
+
+
+
+
+fn poly_gcf p, q:
+  p = p.copy()
+  q = q.copy()
+
+  while not q.zero():
+    res = pld.div p, q
+    r = res.r.n
+    p = q
+    q = r
+
+  p.monic()
+  return p

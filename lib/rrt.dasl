@@ -16,6 +16,12 @@ fn factors n:
 # given an ordered list of the coefficients of a polynomial
 # rrt will return a list of all possible rational roots
 fn rrt cs:
+  if cs[0] == 0:
+    new_cs = []
+    for i in range 1, cs.len:
+      new_cs = append new_cs, cs[i]
+    return append new_cs, 0
+
   P = poly.Poly cs
   if P.deg() < 1:
     print "the RRT does not apply to constants and 0-term polynomials"

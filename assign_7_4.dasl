@@ -1,5 +1,9 @@
 use lib.pfd
+use lib.pld
 use lib.quad
+use lib.poly
+use lib.rational
+use lib.rrt
 
 print "q9:"
 pfd.exec([[1,0,1],[1,1]], [0,2])
@@ -14,4 +18,11 @@ print "::"
 
 print "q72:"
 quad.exec([1,2,1])
+pld.exec([0,1,-1,1,-1],[1,0,0,0,-1])
+
+ratio = rational.Rational(poly.Poly([0,1,-1,1,-1]), poly.Poly([1,0,0,0,-1]))
+ratio.simplify
+print ratio
+
+pfd.exec([[0,1],[1,2,1]], [1])
 print "::"
