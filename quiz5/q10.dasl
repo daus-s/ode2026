@@ -1,0 +1,46 @@
+use super.lib.recur
+use super.lib.quickfrac
+use super.lib.poly
+
+use math
+
+EPSILON=0.0000000001
+
+p = poly.Poly([-1, 1, 2])
+
+print("recurrence: " + _str p)
+
+# assume the unit c0 value.
+# then these can easily be understood as the
+# coefficients of each term of the series.
+fn c n:
+  P = p
+  if n == 0:
+    return 1
+  -4*c(n-1)/P.eval(n-1)
+
+ts = poly.Poly([0,-3,2])
+print "note: T(x)=P(x-1)"
+for i in range 100:
+  x = i / 10
+  if math.abs(ts.eval(x) - p.eval(x)) < EPSILON:
+    print "ASSERT! T("+ _str(x) +")=" + _str(ts.eval(x)) + "!=" + "P("+ _str(x) +")=" + _str(p.eval(x-1))
+
+
+rcr = recur.Recurrence(c)
+for i in range 5:
+  c_i = rcr.of i
+  print "c_" + _str(i) + "=" + _str (rcr.of i) + ", " + _str (quickfrac.quickfrac rcr.of i)
+
+
+# in general this is true:
+#
+#   d/dx[y]^n = n! . c_n where y=sum[c_n.x^n]
+#
+# concretely,
+#   y(0) = c0
+#   y'(0) = c1
+#   y''(0) = 2c2
+#   y'''(0) = 6c3
+#   ...
+print "y'(0)=" + _str rcr.of 1

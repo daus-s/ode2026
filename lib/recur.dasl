@@ -1,0 +1,16 @@
+# recurrence relation for a power series.
+
+obj Recurrence:
+  fn _init f:
+    self.f = f
+    self.cm = {}
+
+  # if a function is to be and this cache effetive
+  # the function will need to access a callback function
+  #
+  # dasl supports arguments to functions so it must remain
+  # an argument when the time comes
+  fn of n:
+    if self.cm[n] == null:
+      self.cm[n] = self.f n
+    self.cm[n]
