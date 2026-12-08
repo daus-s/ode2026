@@ -1,0 +1,27 @@
+use pfd.pfd
+
+print "q29:"
+fs = [pfd.Poly([1,0,1]), pfd.Poly([4,0,1])]
+num = [1,0,0,0]
+pfd.exec fs, num
+print "::"
+
+print "q37:"
+fs = [pfd.Poly([-4,1]),pfd.Poly([6,1])]
+num = [-7, 2]
+pfd.exec fs, num
+print "::"
+
+
+print "q41:"
+fs = [pfd.Poly([2,0,1]),pfd.Poly([1,0,1])]
+num = [2, 20, 0, 10]
+pfd.exec fs, num
+print "::"
+
+
+print "q45:"
+fs = [pfd.Poly([1,1]), pfd.Poly([-1,1]), pfd.Poly([1,0,1])]
+num = [0, 0, 0, 1]
+pfd.exec fs, num
+print "::"

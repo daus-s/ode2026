@@ -1,0 +1,17 @@
+fn c n:
+  if n == 0:
+    1
+  elif n == 2:
+    1/2 * c 0
+  else:
+    (5 - 2 * n) * c(n-2) / (n) / (n-1)
+
+print "c_0=" + _str c 0
+print "c_2=" + _str c 2
+print "c_4=" + _str c 4
+print "c_6=" + _str c 6
+
+
+use super.lib.quickfrac
+
+print quickfrac.quickfrac c 6
