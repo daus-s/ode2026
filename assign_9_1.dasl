@@ -1,0 +1,31 @@
+fn improved_euler f, x0, y0, xf, h:
+  x = x0
+  y = y0
+  n = 0
+  print "improved euler method: h=" + _str h
+  print "____________________________"
+  while x<xf:
+    y_star = y + h * f x, y
+    y = y + h * (f(x, y) + f(x+h, y_star)) / 2
+    x = x + h
+    n = n + 1
+    print "iter: " + _str(n) + " | (x,y)=(" + _str(x) + ", " + _str(y) + ")"
+
+print "q1:"
+fn f x, y:
+  return 2*x - 3*y + 1
+improved_euler f, 1, 5, 1.5, 0.1
+print "\n"
+improved_euler f, 1, 5, 1.5, 0.05
+print "::"
+
+
+print "q11:"
+fn f x, y:
+  (x + y - 1)^2
+
+improved_euler f, 0, 2, 0.5, 0.1
+print "\n"
+improved_euler f, 0, 2, 0.5, 0.05
+
+print "::"
