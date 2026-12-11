@@ -1,0 +1,41 @@
+use math
+use str
+
+obj Table:
+
+  ROUNDING_CONST = 10000
+
+  fn _init:
+    self.columns = []
+    self.headers = []
+    self.title = ""
+
+  fn add_column name, col:
+    self.headers = append self.headers, name
+    self.columns = append self.columns, col
+
+  fn _str:
+    M_rows = 0
+    for col in self.columns:
+      M_rows = math.max(col.len, M_rows)
+    w = self.columns.len * 9 + 1
+    s = str.rep(("="), w)
+    s = s + "\n|" + str.rep(" ", math.floor((w-self.title.len-2)/2)) + self.title + str.rep(" ", math.ceil((w-self.title.len-2)/2)) + "|\n"
+    s = s + str.rep(("="), w) + "\n"
+
+    for header in self.headers:
+      s = s + "|" + str.rep(" ", math.floor(4-header.len/2)) + header + str.rep(" ", math.ceil(4-header.len/2))
+    s = s + "|\n"
+    s = s + str.rep(("-"), w) + "\n"
+
+    for i in range M_rows:
+      for col in self.columns:
+        if i < col.len:
+          n = math.round(col[i] * ROUNDING_CONST) / ROUNDING_CONST
+          i_str = _str(n)
+          s = s + "|" + str.rep(" ", math.floor((8-i_str.len)/2)) + i_str + str.rep(" ", math.ceil((8-i_str.len)/2))
+        else:
+          s = s + "|        "
+      s = s + "|\n"
+    s = s + str.rep(("="), w)
+    return s

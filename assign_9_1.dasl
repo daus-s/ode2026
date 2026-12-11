@@ -1,22 +1,57 @@
-fn improved_euler f, x0, y0, xf, h:
-  x = x0
-  y = y0
-  n = 0
-  print "improved euler method: h=" + _str h
-  print "____________________________"
-  while x<xf:
-    y_star = y + h * f x, y
-    y = y + h * (f(x, y) + f(x+h, y_star)) / 2
-    x = x + h
-    n = n + 1
-    print "iter: " + _str(n) + " | (x,y)=(" + _str(x) + ", " + _str(y) + ")"
+use lib.numethods
+
+use str
+use math
+
+improved_euler = numethods.improved_euler
+
+fn table coords, title:
+  ls=[]
+  rs=[]
+  for coord in coords:
+    ls = append ls, "y("+_str(coord[0])+")=" + _str(coord[1])
+    rs = append rs, "y'("+_str(coord[0])+","+_str(coord[1])+")=" + _str(f coord[0], coord[1])
+
+  Ml = 0
+  for c in ls:
+    if c.len > Ml:
+      Ml = c.len
+
+  for i in range ls.len:
+    ls[i] = ls[i] + str.rep(" ", Ml - ls[i].len)
+
+  Mr = 0
+  for c in rs:
+    if c.len > Mr:
+      Mr = c.len
+
+  for i in range ls.len:
+    rs[i] = rs[i] + str.rep(" ", Mr - rs[i].len)
+
+  if ls.len != rs.len:
+    return null
+
+  M = title.len
+  print M, title.len
+  S = ""
+  for i in range ls.len:
+
+    s = "|" + _str(ls[i]) + " | " + _str(rs[i]) + "|\n"
+    S = S + s
+    M = math.max(M, s.len)
+
+  S = str.rep(" ", math.floor((M-title.len)/2)) + title + str.rep(" ", math.floor((M-title.len)/2)) + "\n" + str.rep("-", M) + "\n" + S + str.rep("-", M)
+  print S
+
+
+
+
 
 print "q1:"
 fn f x, y:
   return 2*x - 3*y + 1
-improved_euler f, 1, 5, 1.5, 0.1
-print "\n"
-improved_euler f, 1, 5, 1.5, 0.05
+table improved_euler(f, 1, 5, 1.5, 0.1), "improved_euler: h=0.1"
+table improved_euler(f, 1, 5, 1.5, 0.05), "improved_euler: h=0.05"
 print "::"
 
 
@@ -24,8 +59,7 @@ print "q11:"
 fn f x, y:
   (x + y - 1)^2
 
-improved_euler f, 0, 2, 0.5, 0.1
-print "\n"
-improved_euler f, 0, 2, 0.5, 0.05
+table improved_euler(f, 0, 2, 0.5, 0.1), "improved_euler: h=0.1"
+table improved_euler(f, 0, 2, 0.5, 0.05), "improved_euler: h=0.05"
 
 print "::"

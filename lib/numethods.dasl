@@ -1,0 +1,65 @@
+EPSILON = 0.000000001
+
+fn improved_euler f, x0, y0, xf, h:
+  x = x0
+  y = y0
+  coords = []
+  while x<xf:
+    y_star = y + h * f x, y
+    y = y + h * (f(x, y) + f(x+h, y_star)) / 2
+    x = x + h
+    coords = append coords, [x, y]
+  return coords
+
+
+fn forward_euler f, x0, y0, xf, h:
+  x = x0
+  y = y0
+  coords = [[x,y]]
+  while x+EPSILON<xf:
+    y_ = f x, y
+
+    y = h*y_ + y
+    x = x + h
+    coords = append coords, [x, y]
+  return coords
+
+# method - forward_euler, backward_euler, trapezoid or improved_euler
+#      f - y' as a function of x and y
+#      y - the analytic solution to y'= f x, y
+#     x0 - x0
+#     y0 - y0 this implies there will be 0 error on iterate 1
+#     xf - the goal is to approximate y(xf)
+#      h - size of panels
+fn present method, f, y, x0, y0, xf, h:
+  if method == "forward_euler":
+    xys = numethods.forward_euler f, x0, y0, xf, h # estimations
+    xs = []
+    ys = []
+    for xy in xys:
+      xs = append xs, xy[0]
+      ys = append ys, xy[1]
+
+
+    y_ = [] # read as "y prime"
+    for i in range xs.len:
+      x = xs[i]
+      y_ = append y_, f(x, ys[i])
+
+    tv = [] # true values
+    for x in xs:
+      tv = append tv, y x
+
+    es = []
+    for i in range ys.len:
+      es = append es, math.abs(ys[i] - y xs[i])
+
+    t = Table()
+    t.title = "forward euler approximation (h=.05)"
+    t.add_column("x", xs)
+    t.add_column("y'", y_)
+    t.add_column("y_i", ys)
+    t.add_column("truth", tv)
+    t.add_column("err", es)
+
+    print t

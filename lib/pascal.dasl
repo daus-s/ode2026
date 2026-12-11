@@ -1,0 +1,19 @@
+fn pascal n:
+  if n == 0:
+    return [[1]]
+  else:
+    prev = pascal(n-1)
+    prev_row = prev[prev.len-1]
+    print prev_row
+    curr_row = []
+    for i in range n:
+      if i == 0 or i == n-1:
+        curr_row = append curr_row, prev_row[i]
+      else:
+        curr_row = append curr_row, prev_row[i-1] + prev_row[i]
+
+    return append prev, curr_row
+
+
+for i in range 10:
+  print pascal i

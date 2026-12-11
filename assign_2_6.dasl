@@ -1,0 +1,26 @@
+use math
+use lib.numethods
+use lib.table
+
+Table = table.Table
+
+print "q3:"
+print "y'=y"
+# problem statement
+# {
+#   y'=f(x,y)=y
+#   y(0) = 1
+# }
+#
+# what is y(1)? use numeric solutions.
+fn f x, y:
+  y
+
+# analytic solution
+fn e x:
+  math.e^x
+
+numethods.present( "forward_euler", f, e, 0, 1, 1, 0.1)
+numethods.present( "forward_euler", f, e, 0, 1, 1, 0.05)
+
+print "::"
