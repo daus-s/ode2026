@@ -1,0 +1,14 @@
+use lib.numethods
+use lib.trig
+
+use math
+
+print "q1:"
+fn f x, y:
+  (x+y-1)^2
+
+fn g x:
+  trig.tan(x+math.pi/4) - x + 1
+
+numethods.present "runge kutta", f, g, 0, 2, 0.5, 0.1
+print "::"

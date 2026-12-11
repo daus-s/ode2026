@@ -20,7 +20,35 @@ fn f x, y:
 fn e x:
   math.e^x
 
-numethods.present( "forward_euler", f, e, 0, 1, 1, 0.1)
-numethods.present( "forward_euler", f, e, 0, 1, 1, 0.05)
+numethods.present( "forward euler", f, e, 0, 1, 1, 0.1)
+numethods.present( "forward euler", f, e, 0, 1, 1, 0.05)
+xys = numethods.improved_euler(f, 0, 1, 1, 0.1)
+print "note: improved euler with h=0.1 gives the estimate " + _str(xys[xys.len-1][1])
+xys = numethods.improved_euler(f, 0, 1, 1, 0.05)
+print "note: improved euler with h=0.05 gives the estimate " + _str(xys[xys.len-1][1])
+print "::"
 
+
+print "q4:"
+print "y'=2xy"
+# problem statement
+# {
+#   y'=f(x,y)=2xy
+#   y(1) = 1
+# }
+#
+# what is y(1)? use numeric solutions.
+fn f x, y:
+  2*x*y
+
+# analytic solution
+fn g x:
+  math.e^(x^2-1)
+
+numethods.present("forward euler", f, g, 1, 1, 1.5, 0.1)
+numethods.present("forward euler", f, g, 1, 1, 1.5, 0.05)
+xys = numethods.improved_euler(f, 0, 1, 1, 0.1)
+print "note: improved euler with h=0.1 gives the estimate " + _str(xys[xys.len-1][1])
+xys = numethods.improved_euler(f, 0, 1, 1, 0.05)
+print "note: improved euler with h=0.05 gives the estimate " + _str(xys[xys.len-1][1])
 print "::"

@@ -1,11 +1,38 @@
+use math
+
+use table
+Table = table.Table
+
 EPSILON = 0.000000001
+
+fn runge_kutta_4 f, x0, y0, xf, h:
+  coords = [[x0,y0]]
+  x = x0
+  y = y0
+  while x+EPSILON<xf:
+    k1 = f(x, y)
+    k2 = f(x+h/2, y+h/2*k1)
+    k3 = f(x+h/2, y+h/2*k2)
+    k4 = f(x+h, y+h*k3)
+
+    x = x + h
+    y = y + h/6*(k1+2*k2+2*k3+k4)
+    coords = append(coords, [x,y])
+  coords
+
+
+fn trapezoid f, xo, y0, xf, h:
+  pass
+
+fn backward_euler f, x0, y0, xf, h:
+  pass
 
 fn improved_euler f, x0, y0, xf, h:
   x = x0
   y = y0
-  coords = []
-  while x<xf:
-    y_star = y + h * f x, y
+  coords = [[x,y]]
+  while x+EPSILON<xf:
+    y_star = y + h * f(x, y)
     y = y + h * (f(x, y) + f(x+h, y_star)) / 2
     x = x + h
     coords = append coords, [x, y]
@@ -32,34 +59,54 @@ fn forward_euler f, x0, y0, xf, h:
 #     xf - the goal is to approximate y(xf)
 #      h - size of panels
 fn present method, f, y, x0, y0, xf, h:
-  if method == "forward_euler":
-    xys = numethods.forward_euler f, x0, y0, xf, h # estimations
-    xs = []
-    ys = []
-    for xy in xys:
-      xs = append xs, xy[0]
-      ys = append ys, xy[1]
+  algo = null
+  if method == "forward euler":
+    algo = forward_euler
+  if method == "improved euler":
+    algo = improved_euler
+  if method == "backward euler":
+    algo = backward_euler
+  if method == "trapezoid":
+    algo = trapezoid
+  if method == "runge kutta":
+    algo = runge_kutta_4
 
 
+  if algo == null:
+    return null
+
+  xys = algo f, x0, y0, xf, h # estimations
+  xs = []
+  ys = []
+  for xy in xys:
+    xs = append xs, xy[0]
+    ys = append ys, xy[1]
+
+
+  if method != "runge kutta":
     y_ = [] # read as "y prime"
     for i in range xs.len:
       x = xs[i]
       y_ = append y_, f(x, ys[i])
 
-    tv = [] # true values
-    for x in xs:
-      tv = append tv, y x
+  tv = [] # true values
+  for x in xs:
+    print x
+    tv = append tv, y x
 
-    es = []
-    for i in range ys.len:
-      es = append es, math.abs(ys[i] - y xs[i])
+  print tv
 
-    t = Table()
-    t.title = "forward euler approximation (h=.05)"
-    t.add_column("x", xs)
+  es = []
+  for i in range ys.len:
+    es = append es, math.abs(ys[i] - y xs[i])
+
+  t = Table()
+  t.title = method + " approximation (h="+_str(h)+")"
+  t.add_column("x", xs)
+  if method != "runge kutta":
     t.add_column("y'", y_)
-    t.add_column("y_i", ys)
-    t.add_column("truth", tv)
-    t.add_column("err", es)
+  t.add_column("y_i", ys)
+  t.add_column("truth", tv)
+  t.add_column("err", es)
 
-    print t
+  print t
