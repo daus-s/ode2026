@@ -1,19 +1,29 @@
 use math
 
 # get fraction within some tolerance epsilon
-EPSILON = 0.00000000000001
+EPSILON = 0.000000000000001
 
 fn quickfrac dec:
-  i = 1
-  while true:
-    if (dec*i % 1) < EPSILON:
-      den = i
+  h0 = 0
+  h1 = 1
+  k0 = 1
+  k1 = 0
+  x = dec
+  for iter in range 64:
+    a = math.floor x
+    h2 = a * h1 + h0
+    k2 = a * k1 + k0
+    h0 = h1
+    h1 = h2
+    k0 = k1
+    k1 = k2
+    if math.abs(dec - h1 / k1) < EPSILON:
       break
-    else:
-      i = i + 1
-  num = dec * den
-
-  return Frac(num, den)
+    f = x - a
+    if f < EPSILON:
+      break
+    x = 1 / f
+  return Frac(h1, k1)
 
 obj Frac:
   fn _init n, d:
